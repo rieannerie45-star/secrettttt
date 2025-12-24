@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Guess What's this🎄</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;font-family:'Comic Sans MS','Poppins',sans-serif}
+body{
+margin:0;
+background:linear-gradient(180deg,#fff0f6,#e0f7fa);
+overflow:hidden;
+}
+.page{display:none;min-height:100vh;padding:20px;text-align:center}
+.active{display:block}
+.card{
+background:#ffffffdd;
+border-radius:30px;
+padding:25px;
+max-width:420px;
+margin:auto;
+box-shadow:0 15px 35px rgba(0,0,0,.15);
+animation:pop .6s ease;
+}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+h1{color:#ff7aa2;font-size:2em}
+p{color:#555;font-size:1.05em}
+button{
+width:100%;
+padding:18px;
+border:none;
+border-radius:25px;
+background:linear-gradient(135deg,#ffb3c6,#bde0fe);
+color:#444;
+font-size:1.15em;
+margin-top:15px;
+cursor:pointer;
+}
+button:active{transform:scale(.97)}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:20px}
+.tile{
+height:85px;
+border-radius:20px;
+font-size:2em;
+display:flex;
+align-items:center;
+justify-content:center;
+background:#ffe5ec;
+cursor:pointer;
+transition:transform .3s, background .3s;
+transform-style:preserve-3d;
+}
+.tile.hide{
+background:#ffd6e0;
+color:transparent;
+transform:rotateY(180deg);
+}
+.tile:not(.hide){
+animation:flipOpen .4s ease;
+}
+@keyframes flipOpen{
+from{transform:rotateY(180deg) scale(.9)}
+to{transform:rotateY(0deg) scale(1)}
+}
+@keyframes shake{
+0%{transform:translateX(0)}
+25%{transform:translateX(-5px)}
+50%{transform:translateX(5px)}
+75%{transform:translateX(-5px)}
+100%{transform:translateX(0)}
+}
+.tile.wrong{
+animation:shake .4s;
+background:#ffadad;
+}
+.tile.hide{background:#ffd6e0;color:transparent}
+.done{background:#caffbf;cursor:default}
+
+.star{font-size:3.2em;animation:float 2s infinite alternate;cursor:pointer}
+@keyframes float{to{transform:translateY(-12px)}}
+
+.snow{position:absolute;top:-10px;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh)}}
+</style>
+</head>
+<body>
+
+<audio id="bgm" src="https://cdn.pixabay.com/audio/2022/12/06/audio_8f60f69a2c.mp3" loop autoplay></audio>
+
+<!-- PAGE 1 -->
+<div class="page active" id="p1">
+<div class="card">
+<h1>🎄 Hello Friend!</h1>
+<p>Play these Christmas games to unlock a surprise 🎁</p>
+<button onclick="go(2)">Start 🎮</button>
+</div>
+</div>
+
+<!-- GAME 1: ORDER GIFTS -->
+<div class="page" id="p2">
+<div class="card">
+<h1>🎁 Gift Order Game</h1>
+<p>Tap the gifts in the correct order: ⭐ → 🎄 → 🎁</p>
+<div class="grid" id="orderGrid"></div>
+</div>
+</div>
+
+<!-- GAME 2: MEMORY MATCH -->
+<div class="page" id="p3">
+<div class="card">
+<h1>🧠 Memory Match</h1>
+<p>Flip and match the pairs</p>
+<div class="grid" id="memory"></div>
+</div>
+</div>
+
+<!-- GAME 3: PATTERN -->
+<div class="page" id="p4">
+<div class="card">
+<h1>🔍 Pattern Spot</h1>
+<p>Tap only the shapes with POINTY corners</p>
+<div class="grid" id="pattern"></div>
+</div>
+</div>
+
+<!-- QUIZ -->
+<div class="page" id="p5">
+<div class="card">
+<h1>❓ Christmas Quiz</h1>
+<p id="question"></p>
+<div id="answers"></div>
+</div>
+</div>
+
+<!-- STAR -->
+<div class="page" id="p6">
+<div class="card">
+<h1>⭐ Catch the Star</h1>
+<p>Tap the star to finish</p>
+<div class="star" onclick="go(7)">⭐</div>
+</div>
+</div>
+
+<!-- FINAL -->
+<div class="page" id="p7">
+<div class="card">
+<h1>🎅 Merry Christmas!</h1>
+<p>You solved all the challenges 🌟<br>
+May your holidays be full of joy 🎄<br><br>
+<strong>from: eya</strong></p>
+<button onclick="location.reload()">Play Again</button>
+</div>
+</div>
+
+<script>
+function go(n){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('p'+n).classList.add('active')}
+
+/* GAME 1: ORDER */
+const seq=['⭐','🎄','🎁'];let pos=0;
+const og=document.getElementById('orderGrid');
+['⭐','🎄','🎁','🎁','🎄','⭐'].sort(()=>Math.random()-.5).forEach(i=>{
+let t=document.createElement('div');t.className='tile';t.innerHTML=i;
+t.onclick=()=>{
+if(i===seq[pos]){t.classList.add('done');pos++;if(pos===seq.length)setTimeout(()=>go(3),600)}
+else{pos=0;document.querySelectorAll('#orderGrid .done').forEach(x=>x.classList.remove('done'))}
+};og.appendChild(t);
+});
+
+/* GAME 2: MEMORY */
+const memIcons=['🎄','🎁','⭐','☃️','🎄','🎁','⭐','☃️'];
+let f=null, lock=false, matches=0;
+const mg=document.getElementById('memory');
+mg.innerHTML='';
+memIcons.sort(()=>Math.random()-.5).forEach(i=>{
+  let t=document.createElement('div');
+  t.className='tile hide';
+  t.innerHTML=i;
+  t.onclick=()=>{
+    if(lock || t.classList.contains('done') || t===f) return;
+    t.classList.remove('hide');
+    if(!f){
+      f=t;
+    } else {
+      lock=true;
+      if(f.innerHTML===t.innerHTML){
+        f.classList.add('done');
+        t.classList.add('done');
+        f=null; lock=false;
+        matches++;
+        if(matches===4) setTimeout(()=>go(4),700);
+      } else {
+        setTimeout(()=>{
+          f.classList.add('wrong');
+          t.classList.add('wrong');
+          setTimeout(()=>{
+            f.classList.remove('wrong');
+            t.classList.remove('wrong');
+            f.classList.add('hide');
+            t.classList.add('hide');
+          f=null;
+          lock=false;
+          },300);
+        },900);
+      }
+    }
+  };
+  mg.appendChild(t);
+});
+
+/* GAME 3: PATTERN */
+const shapes=['🔺','⭐','⬛','⚪','🔺','⬛'];let pc=0;
+const pg=document.getElementById('pattern');
+shapes.sort(()=>Math.random()-.5).forEach(s=>{
+let t=document.createElement('div');t.className='tile';t.innerHTML=s;
+t.onclick=()=>{
+if(['🔺','⬛'].includes(s)&&!t.classList.contains('done')){t.classList.add('done');pc++;if(pc===4)setTimeout(()=>go(5),600)}
+};pg.appendChild(t);
+});
+
+/* QUIZ: 10 QUESTIONS */
+const quiz=[
+{q:'Who brings gifts on Christmas?',a:['Santa Claus','Snowman','Elf'],c:0},
+{q:'What color is Santa\'s suit?',a:['Red','Green','Blue'],c:0},
+{q:'What do we decorate?',a:['Christmas Tree','Car','House'],c:0},
+{q:'What shines on top of the tree?',a:['Star','Bell','Hat'],c:0},
+{q:'Which month is Christmas?',a:['December','October','June'],c:0},
+{q:'What do we hang on doors?',a:['Wreath','Clock','Bag'],c:0},
+{q:'Which animal pulls Santa\'s sleigh?',a:['Reindeer','Horse','Dog'],c:0},
+{q:'What do kids leave for Santa?',a:['Milk & Cookies','Pizza','Candy'],c:0},
+{q:'What do bells do?',a:['Ring','Sleep','Melt'],c:0},
+{q:'What holiday is this?',a:['Christmas','Halloween','Easter'],c:0}
+];
+let qi=0;
+function loadQ(){
+document.getElementById('question').innerText=(qi+1)+'. '+quiz[qi].q;
+const a=document.getElementById('answers');a.innerHTML='';
+quiz[qi].a.forEach((x,i)=>{
+let b=document.createElement('button');b.innerText=x;
+b.onclick=()=>{
+if(i===quiz[qi].c){qi++;if(qi===quiz.length)go(6);else loadQ()}
+else alert('Try again 😊');
+};a.appendChild(b);
+});
+}
+loadQ();
+
+/* SNOW */
+setInterval(()=>{let s=document.createElement('div');s.className='snow';s.innerHTML='❄';s.style.left=Math.random()*innerWidth+'px';s.style.fontSize=Math.random()*12+10+'px';s.style.animationDuration=Math.random()*3+2+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),5000)},200);
+</script>
+</body>
+</html>
